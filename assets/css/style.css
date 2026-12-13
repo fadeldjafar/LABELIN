@@ -1,0 +1,105 @@
+/* style.css - tampilan Labelin (termasuk aturan cetak) */
+
+/* --- Tampilan layar --- */
+
+/* Grid label: 3 kolom di layar lebar */
+.label-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+/* Satu kartu label */
+.label-card {
+    border: 1px dashed #adb5bd;
+    border-radius: 4px;
+    padding: 10px 8px;
+    background-color: #fff;
+    text-align: center;
+    page-break-inside: avoid;   /* label tidak terpotong saat dicetak */
+    break-inside: avoid;
+}
+
+.label-toko {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+    margin-bottom: 2px;
+}
+
+.label-nama {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.label-harga {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 2px 0;
+}
+
+.label-satuan {
+    font-size: 11px;
+    color: #6c757d;
+}
+
+/* Judul kecil hanya muncul saat dicetak */
+.cetak-judul {
+    display: none;
+}
+
+/* Di HP: 2 kolom supaya tulisan tetap terbaca */
+@media (max-width: 576px) {
+    .label-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* --- Aturan khusus saat dicetak (Ctrl+P) --- */
+@media print {
+    /* Kertas A4 dengan margin 10 mm */
+    @page {
+        size: A4;
+        margin: 10mm;
+    }
+
+    /* Hilangkan warna latar dan elemen yang tidak perlu dicetak */
+    body {
+        background-color: #fff !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .cetak-judul {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 6px;
+        color: #000;
+    }
+
+    /* Saat dicetak selalu 3 kolom, garis tepi rapat sebagai panduan potong */
+    .label-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+    }
+
+    .label-card {
+        border: 1px dashed #000;
+        border-radius: 0;
+        /* Hindari garis ganda: kartu hanya punya garis atas dan kiri */
+        margin: -1px 0 0 -1px;
+    }
+
+    .label-nama,
+    .label-harga,
+    .label-toko,
+    .label-satuan {
+        color: #000;
+    }
+}

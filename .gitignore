@@ -1,0 +1,14 @@
+# File yang tidak perlu ikut diunggah ke GitHub
+.vscode/
+.idea/
+
+# File log
+*.log
+
+# File bawaan sistem operasi
+.DS_Store
+Thumbs.db
+
+# File konfigurasi pribadi (jangan taruh password asli di repo)
+.env
+config.local.php
