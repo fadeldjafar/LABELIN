@@ -46,8 +46,15 @@ if ($batch) {
                     &middot; Dibuat: <?= htmlspecialchars(date('d/m/Y H:i', strtotime($batch['dibuat_pada']))) ?>
                 </p>
             </div>
-            <div class="d-flex gap-2">
-                <a href="index.php" class="btn btn-outline-secondary">Buat Label Lagi</a>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <label for="pilih-kolom" class="form-label mb-0 small">Jumlah kolom cetak</label>
+                <select id="pilih-kolom" class="form-select form-select-sm" style="width: auto;">
+                    <option value="2">2 kolom</option>
+                    <option value="3" selected>3 kolom</option>
+                    <option value="4">4 kolom</option>
+                </select>
+                <a href="riwayat.php" class="btn btn-outline-secondary">Riwayat</a>
+                <a href="index.php" class="btn btn-outline-secondary">Buat Label Baru</a>
                 <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Label</button>
             </div>
         </div>
@@ -74,6 +81,7 @@ if ($batch) {
             Garis putus-putus pada label adalah panduan potong.
         </p>
 
+        <script src="assets/js/app.js"></script>
     <?php endif; ?>
 </div>
 

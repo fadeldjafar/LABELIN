@@ -1,0 +1,18 @@
+== A. Isi Data Contoh (default) ==
+{"jumlah_baris":6,"baris_pertama":["Produk 1","5000","pcs"],"baris_terakhir":["Produk 6","5000","pcs"],"nama_toko":"Toko Uji","info":"6 baris"}
+== B. Isi Data Contoh: 21 baris ==
+{"jumlah_baris":21,"nama_1":"Produk 1","nama_21":"Produk 21","semua_harga_5000":true,"semua_satuan_pcs":true,"nama_toko":"Toko Uji","info":"21 baris (melebihi batas maksimal 20)"}
+== C. Klik Buat Label dengan 21 baris (lewat UI) ==
+{"url":"/index.php","pesan_error":["Maksimal 20 produk per pembuatan label. Saat ini ada 21 produk."],"jumlah_baris_form":21,"baris_21_ada":true,"nama_toko":"Toko Uji","info":"21 baris (melebihi batas maksimal 20)"}
+== D. Pilihan kolom (layar) ==
+default: {"pilihan":"3","kolom_grid":"286.656px 286.672px 286.656px","jumlah_kartu":20,"baris_kartu":7,"page_break_inside":"avoid","gap":"8px","tombol_cetak_tampil":"flex"}
+2 kolom: {"pilihan":"2","kolom_grid":"434px 434px","jumlah_kartu":20,"baris_kartu":10,"page_break_inside":"avoid","gap":"8px","tombol_cetak_tampil":"flex"}
+4 kolom: {"pilihan":"4","kolom_grid":"213px 213px 213px 213px","jumlah_kartu":20,"baris_kartu":5,"page_break_inside":"avoid","gap":"8px","tombol_cetak_tampil":"flex"}
+== E. Pilihan kolom (media cetak) ==
+2 kolom: {"pilihan":"2","kolom_grid":"385px 385px","jumlah_kartu":20,"baris_kartu":10,"page_break_inside":"avoid","gap":"0px","tombol_cetak_tampil":"none"}
+3 kolom: {"pilihan":"3","kolom_grid":"256.656px 256.672px 256.656px","jumlah_kartu":20,"baris_kartu":7,"page_break_inside":"avoid","gap":"0px","tombol_cetak_tampil":"none"}
+4 kolom: {"pilihan":"4","kolom_grid":"192.5px 192.5px 192.5px 192.5px","jumlah_kartu":20,"baris_kartu":5,"page_break_inside":"avoid","gap":"0px","tombol_cetak_tampil":"none"}
+4 kolom (cetak, screenshot): {"pilihan":"4","kolom_grid":"192.5px 192.5px 192.5px 192.5px","jumlah_kartu":20,"baris_kartu":5,"page_break_inside":"avoid","gap":"0px","tombol_cetak_tampil":"none"}
+== F. Riwayat ==
+{"judul":"Riwayat Label","baris":[["Toko Uji","20","17/12/2026 17:10"],["Toko Uji","19","17/12/2026 17:10"],["Toko Sembako Bu Ani","6","17/12/2026 17:09"]],"tombol":["Lihat dan Cetak","Lihat dan Cetak","Lihat dan Cetak"],"link_pertama":"hasil.php?id=3"}
+Setelah klik Lihat dan Cetak: {"url":"/hasil.php?id=3","toko":"Toko Uji","jumlah_label":20}

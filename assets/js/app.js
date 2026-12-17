@@ -69,29 +69,56 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Tombol "Isi Data Contoh"
+    // Membuat sejumlah baris sesuai kolom "Jumlah baris contoh" (default 6).
+    // Dipakai untuk memudahkan pengujian batas, misalnya 19, 20, atau 21 baris.
     tombolContoh.addEventListener('click', function () {
-        var contoh = [
-            ['Beras Premium 5 kg', '68000', 'karung'],
-            ['Minyak Goreng 2 L', '32000', 'pouch'],
-            ['Gula Pasir 1 kg', '17000', 'bungkus'],
-            ['Telur Ayam', '28000', 'kg'],
-            ['Kecap Manis 520 ml', '21000', 'botol'],
-            ['Sabun Cuci 800 g', '14500', 'pcs']
-        ];
+        var inputJumlah = document.getElementById('jumlah-contoh');
+        var jumlah = parseInt(inputJumlah ? inputJumlah.value : '6', 10);
 
-        // Kosongkan dulu, lalu isi dengan data contoh
-        tbody.innerHTML = '';
-        for (var i = 0; i < contoh.length; i++) {
-            tbody.appendChild(buatBaris(contoh[i][0], contoh[i][1], contoh[i][2]));
+        // Kalau kosong atau bukan angka, anggap 6. Kalau kurang dari 1, anggap 1.
+        if (isNaN(jumlah) || jumlah === 0) {
+            jumlah = 6;
+        }
+        if (jumlah < 1) {
+            jumlah = 1;
         }
 
+        // Kosongkan dulu, lalu isi "Produk 1", "Produk 2", ... harga 5000, satuan pcs
+        tbody.innerHTML = '';
+        for (var i = 1; i <= jumlah; i++) {
+            tbody.appendChild(buatBaris('Produk ' + i, '5000', 'pcs'));
+        }
+
+        // Nama toko diisi "Toko Uji"
         var namaToko = document.getElementById('nama_toko');
-        if (namaToko && namaToko.value === '') {
-            namaToko.value = 'Toko Sembako Bu Ani';
+        if (namaToko) {
+            namaToko.value = 'Toko Uji';
         }
 
         perbaruiInfo();
     });
 
     perbaruiInfo();
+});
+
+// --- Pilihan jumlah kolom cetak di hasil.php (2, 3, atau 4 kolom) ---
+// Cukup mengubah gaya grid lewat JavaScript, tidak disimpan ke database.
+document.addEventListener('DOMContentLoaded', function () {
+    var pilihKolom = document.getElementById('pilih-kolom');
+    var grid = document.querySelector('.label-grid');
+
+    if (!pilihKolom || !grid) {
+        return;
+    }
+
+    function aturKolom(kolom) {
+        grid.style.gridTemplateColumns = 'repeat(' + kolom + ', 1fr)';
+    }
+
+    pilihKolom.addEventListener('change', function () {
+        aturKolom(pilihKolom.value);
+    });
+
+    // Terapkan pilihan awal (default 3 kolom dari HTML)
+    aturKolom(pilihKolom.value);
 });

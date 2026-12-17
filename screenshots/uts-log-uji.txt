@@ -1,0 +1,63 @@
+======================================================
+LOG UJI UTS LABELIN - 17/12/2026 17:10:52
+======================================================
+
+== 0. Data sebelum uji ==
+id	nama_toko
+1	Toko Sembako Bu Ani
+total_produk
+6
+
+== 1. Uji batas: 19 produk ==
+POST 19 produk -> 302 http://127.0.0.1:8080/hasil.php?id=2
+Halaman hasil: Jumlah label: <strong>19
+Jumlah harga Rp 5.000 di halaman: 19
+
+== 2. Uji batas: 20 produk ==
+POST 20 produk -> 302 http://127.0.0.1:8080/hasil.php?id=3
+Halaman hasil: Jumlah label: <strong>20
+
+== 3. Uji batas: 21 produk ==
+POST 21 produk -> 302 http://127.0.0.1:8080/index.php
+Pesan error yang muncul di halaman:
+  - Maksimal 20 produk per pembuatan label. Saat ini ada 21 produk.
+Jumlah baris form yang dipertahankan: 21
+Baris ke-21 (Produk 21) masih ada: 1
+Nama toko Toko Uji masih terisi: 1
+Jumlah batch sebelum 21 = 3, sesudah 21 = 3
+
+== 4. Isi tabel database setelah uji 19, 20, 21 ==
+id	nama_toko	jumlah_produk	dibuat_pada
+1	Toko Sembako Bu Ani	6	2026-12-17 17:09:41
+2	Toko Uji	19	2026-12-17 17:10:53
+3	Toko Uji	20	2026-12-17 17:10:54
+batch_id	jumlah
+1	6
+2	19
+3	20
+Total produk di produk_label (harus 6 + 19 + 20 = 45): 45
+Produk dengan harga selain 5000 dari batch baru: 0
+Nama produk terakhir batch 3: Produk 20
+
+== 5. Halaman riwayat ==
+GET riwayat.php -> 200
+  baris: Toko Uji	20	17/12/2026 17:10
+  baris: Toko Uji	19	17/12/2026 17:10
+  baris: Toko Sembako Bu Ani	6	17/12/2026 17:09
+href="hasil.php?id=1"
+href="hasil.php?id=2"
+href="hasil.php?id=3"
+Tautan Buat Label Baru: 1
+Tautan Riwayat di halaman utama: 1
+Tautan Riwayat di halaman hasil: 1
+Tombol Lihat dan Cetak: 3
+
+== 6. Pilihan kolom di hasil.php ==
+  <option value="2">2 kolom</option>
+  <option value="3" selected>3 kolom</option>
+  <option value="4">4 kolom</option>
+Script app.js dimuat: 1
+
+== 7. Halaman tidak ditemukan ==
+Riwayat Label
+/tmp/tmp.gwvZNXHVn0

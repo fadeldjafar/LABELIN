@@ -32,7 +32,10 @@ $baris = $lama['baris'] ?? [
 
 <div class="container py-4" style="max-width: 860px;">
 
-    <h1 class="h4 mb-1">Labelin</h1>
+    <div class="d-flex justify-content-between align-items-center mb-1">
+        <h1 class="h4 mb-1">Labelin</h1>
+        <a href="riwayat.php" class="btn btn-outline-secondary btn-sm">Riwayat</a>
+    </div>
     <p class="text-muted mb-4">Masukkan banyak produk sekaligus, lalu cetak label harganya.</p>
 
     <?php if (!empty($errors)): ?>
@@ -97,6 +100,9 @@ $baris = $lama['baris'] ?? [
 
                 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
                     <button type="button" class="btn btn-outline-primary btn-sm" id="tambah-baris">+ Tambah Baris</button>
+                    <label for="jumlah-contoh" class="form-label mb-0 small text-muted ms-1">Jumlah baris contoh</label>
+                    <input type="number" class="form-control form-control-sm" id="jumlah-contoh"
+                           value="6" min="1" style="width: 80px;">
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="isi-contoh">Isi Data Contoh</button>
                     <span class="text-muted small ms-auto" id="info-jumlah"></span>
                 </div>

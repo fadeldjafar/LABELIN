@@ -15,9 +15,13 @@ Labelin membuat semuanya dalam satu kali input, lalu dicetak lewat browser.
 - **Pengguna:** pemilik toko kecil, pedagang pasar, pemilik warung.
 - **Kebutuhan:** membuat banyak label harga dengan cepat, praktis, dan mudah dicetak.
 
-## Fitur utama
+## Fitur
 
-**Generator label harga otomatis dari banyak data produk yang dimasukkan sekaligus.**
+Aplikasi ini punya tiga fitur utama, semuanya bisa dipakai tanpa login.
+
+### Fitur 1: Generator label harga otomatis
+
+**Membuat label harga dari banyak data produk yang dimasukkan sekaligus.**
 
 Alur:
 1. Buka aplikasi (tanpa login).
@@ -27,9 +31,31 @@ Alur:
 4. Tekan **Buat Label**.
 5. Data divalidasi lalu disimpan ke MySQL.
 6. Pratinjau semua label muncul.
-7. Tekan **Cetak Label** untuk mencetak lewat browser (kertas A4, 3 kolom).
+7. Tekan **Cetak Label** untuk mencetak lewat browser.
 
-Tidak ada fitur lain di luar generator label: tidak ada login, tidak ada inventaris,
+### Fitur 2: Riwayat Label (`riwayat.php`)
+
+**Melihat kembali label yang sudah pernah dibuat, lalu mencetaknya lagi.**
+
+- Halaman `riwayat.php` menampilkan tabel semua batch yang tersimpan:
+  nama toko, jumlah produk, dan tanggal dibuat.
+- Setiap baris punya tombol **Lihat dan Cetak** yang membuka `hasil.php?id=...`
+  dengan label yang sama seperti saat pertama dibuat.
+- Tautan **Riwayat** ada di halaman utama (`index.php`) dan di halaman hasil (`hasil.php`).
+- Halaman riwayat punya tombol **Buat Label Baru** untuk kembali ke formulir.
+
+### Fitur 3: Pilih Jumlah Kolom Cetak (di `hasil.php`)
+
+**Mengatur berapa kolom label pada pratinjau dan hasil cetak.**
+
+- Ada pilihan **Jumlah kolom cetak**: 2, 3, atau 4 kolom. Bawaannya 3 kolom.
+- Saat pilihan diubah, susunan label di pratinjau langsung berubah dan ikut terbawa
+  ke hasil cetak. Semua diatur dengan JavaScript dan CSS.
+- Pilihan kolom tidak disimpan ke database.
+- `@media print` tetap rapi: kertas A4, garis putus-putus sebagai panduan potong,
+  `page-break-inside: avoid` supaya label tidak terpotong di pergantian halaman.
+
+Tidak ada fitur lain di luar ketiga fitur ini: tidak ada login, tidak ada inventaris,
 tidak ada sistem penjualan.
 
 ## Teknologi
@@ -47,12 +73,14 @@ tidak ada sistem penjualan.
 labelin/
   index.php              formulir input
   proses.php             validasi, simpan data, redirect ke hasil
-  hasil.php              pratinjau label + tombol cetak
+  hasil.php              pratinjau label + pilihan kolom + tombol cetak
+  riwayat.php            tabel semua label yang pernah dibuat (fitur 2)
   config.php             koneksi PDO + konstanta aturan batas
   functions.php          fungsi validasiProduk() dan formatRupiah()
   database.sql           database, tabel, dan data contoh
   assets/css/style.css   tampilan + aturan cetak
-  assets/js/app.js       tambah/hapus baris + isi data contoh
+  assets/js/app.js       tambah/hapus baris, isi data contoh, pilih kolom
+  screenshots/           bukti tampilan dan log pengujian
   README.md
   .gitignore
 ```
@@ -68,26 +96,46 @@ Nilai batas ada di `config.php` dan diperiksa di server:
 | Panjang nama produk maksimal | `MAX_NAMA_PRODUK` | 30 karakter |
 
 Jika aturan dilanggar, muncul pesan error yang jelas dan isian sebelumnya tetap ada
-(tidak dihapus, tidak dipotong). Formulir tidak menggunakan `maxlength`, jadi input
-tidak diubah diam-diam dan pengujian batas tetap akurat.
+(tidak dihapus, tidak dipotong). Server menolak data yang tidak valid, dan saat ditolak
+tidak ada satu baris pun yang tersimpan ke database.
+
+Hal-hal yang sengaja dibuat begitu supaya pengujian batas akurat:
+
+- Input tidak memakai `maxlength`, jadi teks tidak dipotong diam-diam.
+- Tombol **Tambah Baris** dan **Isi Data Contoh** tidak dibatasi 20 di JavaScript.
+  Pengguna boleh membuat 21 baris atau lebih; server yang menolak dengan pesan error.
+- Saat 21 produk dikirim, pesan yang muncul persis:
+  `Maksimal 20 produk per pembuatan label. Saat ini ada 21 produk.`
 
 Dua keputusan kecil saat pengerjaan:
 
 - Harga disimpan sebagai bilangan bulat rupiah (tanpa desimal), sesuai tipe `INT` di database.
 - Baris yang ketiga kolomnya kosong diabaikan, karena biasanya hanya sisa baris tambahan.
 
+## Alat bantu pengujian: Isi Data Contoh
+
+Di formulir ada kolom **Jumlah baris contoh** (angka bebas, default 6) dan tombol
+**Isi Data Contoh**. Tombol ini membuat sebanyak itu baris dengan:
+
+- nama toko: `Toko Uji`
+- nama produk: `Produk 1`, `Produk 2`, dan seterusnya
+- harga: `5000`
+- satuan: `pcs`
+
+Dengan begitu pengujian batas 19, 20, dan 21 produk cukup mengetik angka lalu menekan
+**Isi Data Contoh** dan **Buat Label**. Kalau kolom jumlah dikosongkan, dipakai 6.
+Kalau diisi angka kurang dari 1, dipakai 1.
+
 ## Cara menjalankan di Laragon (Windows)
 
-1. Letakkan folder proyek di dalam `C:\laragon\www\labelin`.
+1. Letakkan folder proyek di dalam `C:\laragon\www\labelin` (atau `D:\laragon\www\LABELIN`).
 2. Nyalakan **Apache** dan **MySQL** dari menu Laragon.
-3. Import `database.sql`:
-   - Buka HeidiSQL (atau phpMyAdmin), lalu jalankan seluruh isi file `database.sql`.
-   - File ini membuat database `labelin`, tabel `batch_label` dan `produk_label`,
-     serta satu data contoh.
+3. Import `database.sql` lewat HeidiSQL atau phpMyAdmin. File ini membuat database
+   `labelin`, tabel `batch_label` dan `produk_label`, serta satu data contoh.
+   Perhatian: import ulang akan menghapus data lama di dua tabel itu.
 4. Sesuaikan `config.php` bila perlu. Bawaan proyek:
    - host `localhost`, port `3306`, database `labelin`, user `root`, password kosong.
-   - Kalau MySQL Laragon kamu memakai password, ubah `DB_PASS`.
-5. Buka `http://localhost/labelin`.
+5. Buka `http://localhost/labelin` (atau `http://LABELIN.test` mengikuti pengaturan Laragon).
 
 ### Pindah ke hosting (InfinityFree, untuk UAS)
 
@@ -102,13 +150,23 @@ define('DB_PASS', 'password-dari-panel');
 
 Lalu import `database.sql` lewat phpMyAdmin hosting. Tidak ada file lain yang perlu diubah.
 
-## Cara mencoba fitur utama tanpa login
+## Cara mencoba fitur tanpa login
 
-1. Buka `http://localhost/labelin`.
-2. Tekan tombol **Isi Data Contoh** (nama toko dan 6 produk terisi otomatis).
+### Fitur 1 (generator label)
+1. Buka halaman utama.
+2. Biarkan **Jumlah baris contoh** di angka 6, tekan **Isi Data Contoh**.
 3. Tekan **Buat Label**.
 4. Pratinjau 6 label muncul, beserta nama toko dan jumlah label.
-5. Tekan **Cetak Label** untuk melihat tampilan cetak.
+
+### Fitur 2 (riwayat)
+1. Klik **Riwayat** di kanan atas halaman utama.
+2. Tabel menampilkan semua batch: nama toko, jumlah produk, tanggal dibuat.
+3. Klik **Lihat dan Cetak** pada salah satu baris → muncul label yang sama.
+
+### Fitur 3 (jumlah kolom cetak)
+1. Di halaman hasil, ubah **Jumlah kolom cetak** ke 2, 3, atau 4.
+2. Susunan label di pratinjau langsung berubah.
+3. Tekan **Cetak Label** (Ctrl+P), pilih kertas A4, dan lihat pratinjau cetak.
 
 ## Pengujian manual singkat
 
@@ -121,41 +179,100 @@ Lalu import `database.sql` lewat phpMyAdmin hosting. Tidak ada file lain yang pe
 6. Harga diisi `-5000` → error "Harga tidak boleh negatif".
 7. Satuan dikosongkan → error "Satuan wajib diisi".
 8. Hapus semua baris sampai tersisa 1 → tombol hapus otomatis nonaktif.
-9. Cetak: Ctrl+P, pilih A4, pastikan tombol dan teks petunjuk tidak ikut tercetak,
-   label tersusun 3 kolom dengan garis putus-putus.
+9. Riwayat: klik **Lihat dan Cetak** → label sama muncul lagi.
+10. Pilih 2, 3, 4 kolom → pratinjau dan hasil cetak mengikuti; Ctrl+P tetap rapi.
+
+## Hasil Uji Analisis Nilai Batas (UTS)
+
+Aturan yang diuji: `MAX_PRODUK = 20` di `config.php`.
+Data uji sama untuk ketiganya: nama toko `Toko Uji`, produk `Produk 1` s.d. `Produk N`,
+harga `5000`, satuan `pcs`. Hanya jumlah produk yang berbeda.
+
+| Nilai batas | Data uji | Hasil aktual | Tersimpan di database? |
+|---|---|---|---|
+| Di bawah batas (19) | 19 produk | Berhasil, diarahkan ke `hasil.php?id=2`, 19 label tampil | Ya: batch id 2, 19 produk |
+| Tepat di batas (20) | 20 produk | Berhasil, diarahkan ke `hasil.php?id=3`, 20 label tampil | Ya: batch id 3, 20 produk |
+| Di atas batas (21) | 21 produk | Ditolak server, kembali ke `index.php` dengan pesan error | Tidak: jumlah batch tetap 3 |
+
+Pesan error yang muncul untuk 21 produk (persis):
+
+```
+Maksimal 20 produk per pembuatan label. Saat ini ada 21 produk.
+```
+
+Saat 21 produk ditolak: 21 baris isian masih ada di formulir, baris `Produk 21` tidak
+hilang, nama toko `Toko Uji` tetap terisi, dan pesan "melebihi batas maksimal 20" tampil
+di penghitung baris.
+
+Log lengkap: `screenshots/uts-log-uji.txt` (uji lewat HTTP/form yang sama) dan
+`screenshots/uts-log-browser.txt` (uji antarmuka dengan Chrome headless).
 
 ## Bukti fitur berjalan
 
-Tiga tangkapan layar di bawah diambil dari aplikasi yang benar-benar dijalankan
-(Chrome headless) memakai data contoh dari `database.sql`.
+Tangkapan layar diambil dari aplikasi yang benar-benar dijalankan (Chrome headless).
 
 ![Formulir input](screenshots/1-formulir.png)
 ![Pratinjau label](screenshots/2-pratinjau.png)
 ![Pratinjau tampilan cetak](screenshots/3-pratinjau-cetak.png)
 
+Bukti UTS:
+
+![Halaman riwayat](screenshots/4-riwayat.png)
+![Pratinjau 2 kolom](screenshots/5-pratinjau-2-kolom.png)
+![Pratinjau 4 kolom](screenshots/6-pratinjau-4-kolom.png)
+![Isi Data Contoh 21 baris](screenshots/7-isi-contoh-21-baris.png)
+![Error 21 baris, isian tetap ada](screenshots/8-error-21-baris.png)
+![Tampilan cetak 4 kolom](screenshots/9-cetak-4-kolom.png)
+
 Tambahkan juga tangkapan layar isi tabel `batch_label` dan `produk_label` di HeidiSQL
-sebagai bukti data benar-benar tersimpan ke MySQL (misalnya file `screenshots/4-database.png`).
+sebagai bukti data tersimpan di MySQL (misalnya `screenshots/10-database.png`).
 
 ## Status pengujian
 
-Yang sudah diuji saat pengembangan:
+Sudah diuji dan berhasil:
 
-- `php -l` untuk semua file PHP: tidak ada error sintaks.
+- `php -l` untuk semua file PHP (termasuk `riwayat.php`): tidak ada error sintaks.
 - Import `database.sql`: database dan tabel terbentuk, data contoh tersimpan.
-- Kirim data lewat formulir: data masuk ke `batch_label` dan `produk_label`, label tampil.
-- Validasi batas: 20 produk berhasil, 21 produk ditolak; nama 30 karakter berhasil,
-  31 karakter ditolak; isian tidak hilang dan tidak dipotong saat error.
+- Fitur 1: kirim data lewat formulir → data masuk ke `batch_label` dan `produk_label`,
+  label tampil; harga tampil sebagai `Rp 15.000`.
+- Batas jumlah produk: 19 dan 20 berhasil tersimpan; 21 ditolak, tidak ada data tersimpan.
+- Batas panjang nama: 30 karakter berhasil, 31 karakter ditolak; isian tidak hilang.
 - Validasi produk: nama kosong, harga bukan angka, harga negatif, satuan kosong ditolak.
 - Output aman: nama toko/produk berisi tag HTML tampil sebagai teks biasa.
-- Tampilan cetak diukur di Chrome (media print): 3 kolom, garis putus-putus hitam,
-  tombol dan petunjuk tidak ikut tercetak, A4 satu halaman untuk 20 label.
+- Isi Data Contoh: default 6 baris, bisa diisi 21; nama `Produk 1..21`, harga 5000,
+  satuan pcs, toko `Toko Uji`.
+- Fitur 2: riwayat menampilkan nama toko, jumlah produk, tanggal, tombol
+  Lihat dan Cetak yang membuka `hasil.php?id=...` dengan jumlah label sama.
+- Fitur 3: pilihan 2, 3, 4 kolom mengubah grid di layar dan di media cetak;
+  tombol dan petunjuk tidak ikut tercetak; `page-break-inside: avoid` aktif.
 
-Belum diuji: pencetakan ke printer sungguhan dan tampilan di HP fisik.
+Belum diuji: pencetakan ke printer sungguhan, dialog cetak browser secara visual,
+dan tampilan di HP fisik.
+
+## Menyimpan perubahan ke GitHub
+
+Repo sudah terhubung ke `https://github.com/fadeldjafar/LABELIN.git` dengan nama remote `origin`.
+Jalankan dari folder proyek:
+
+```bash
+git status                    # lihat file yang berubah
+git add .                     # masukkan semua perubahan ke antrean commit
+git commit -m "UTS: tambah fitur riwayat label, pilih jumlah kolom cetak, dan bukti uji batas"
+git push origin main          # unggah ke repo yang sama
+```
+
+Kalau branch lokal kamu bukan `main`, ganti `main` dengan nama branch yang dipakai
+(cek dengan `git branch`).
 
 ## Catatan penggunaan AI
 
-Proyek ini dibuat dengan bantuan AI (Freebuff). Salinan sesi chat dilampirkan
-di file `chat-freebuff.md` pada repositori ini sebagai bukti penggunaan AI.
+Proyek ini dibuat dan dilanjutkan dengan bantuan AI (Freebuff).
+
+- Sesi awal: `chat-freebuff.md`
+- Sesi UTS: `chat-freebuff-uts.md` (salin percakapan sesi ini ke file tersebut)
+
+Sebelum diunggah, ganti kata sandi, token, atau data rahasia apa pun di salinan chat
+dengan `[disembunyikan]`.
 
 ## Catatan pribadi
 
