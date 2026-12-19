@@ -4,13 +4,29 @@
 // Semua pengaturan ada di sini supaya mudah dipindah ke hosting (InfinityFree).
 
 // --- Pengaturan database ---
-// Di Laragon biasanya host "localhost", user "root", password kosong.
-// Di InfinityFree: host seperti "sql123.infinityfree.com", user "if0_xxxx", password dari panel.
-define('DB_HOST', 'localhost');
-define('DB_PORT', '3306');
-define('DB_NAME', 'labelin');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+// Bawaan untuk Laragon: host "localhost", user "root", password kosong.
+// Untuk hosting (InfinityFree): jangan menaruh password hosting di file ini,
+// karena file ini ikut diunggah ke GitHub. Buat file config.local.php di folder
+// yang sama (sudah tercantum di .gitignore) berisi:
+//
+//   <?php
+//   define('DB_HOST', 'sqlXXX.infinityfree.com');
+//   define('DB_PORT', '3306');
+//   define('DB_NAME', 'if0_xxxxxxxx_labelin');
+//   define('DB_USER', 'if0_xxxxxxxx');
+//   define('DB_PASS', 'password-dari-panel');
+//
+// Kalau config.local.php ada, nilainya yang dipakai. Kalau tidak ada, dipakai
+// nilai bawaan untuk Laragon di bawah ini.
+if (is_file(__DIR__ . '/config.local.php')) {
+    require __DIR__ . '/config.local.php';
+} else {
+    define('DB_HOST', 'localhost');
+    define('DB_PORT', '3306');
+    define('DB_NAME', 'labelin');
+    define('DB_USER', 'root');
+    define('DB_PASS', '');
+}
 
 // --- Aturan batas (dipakai untuk validasi dan nanti diuji Analisis Nilai Batas) ---
 define('MIN_PRODUK', 1);          // jumlah produk minimal per pembuatan label

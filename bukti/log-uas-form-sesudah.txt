@@ -1,0 +1,270 @@
+UJI FORMULIR (POST proses.php) - SESUDAH PERBAIKAN
+Waktu: 2026-12-19 17:57:11 | Server: http://127.0.0.1:8080 | PHP 8.3.33 | MySQL 8.4
+
+---- F1 / P1: nama kosong ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=
+  --data-urlencode
+  harga[]=5000
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Nama produk wajib diisi.
+Jumlah baris DB: sebelum [batch=11 produk=68] sesudah [batch=11 produk=68]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  18	Toko UAS Sebelum	Kopi Caf‚ Spesial	5000	pcs
+
+---- F2 / P2: nama 31 karakter ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  --data-urlencode
+  harga[]=5000
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Nama produk maksimal 30 karakter (saat ini 31 karakter).
+Jumlah baris DB: sebelum [batch=11 produk=68] sesudah [batch=11 produk=68]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  18	Toko UAS Sebelum	Kopi Caf‚ Spesial	5000	pcs
+
+---- F3 / P3: harga 12abc ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=12abc
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Harga harus berupa angka.
+Jumlah baris DB: sebelum [batch=11 produk=68] sesudah [batch=11 produk=68]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  18	Toko UAS Sebelum	Kopi Caf‚ Spesial	5000	pcs
+
+---- F4 / P4: harga -5000 ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=-5000
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Harga tidak boleh negatif.
+Jumlah baris DB: sebelum [batch=11 produk=68] sesudah [batch=11 produk=68]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  18	Toko UAS Sebelum	Kopi Caf‚ Spesial	5000	pcs
+
+---- F5 / P5: harga 1.5 ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=1.5
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Harga harus berupa bilangan bulat.
+Jumlah baris DB: sebelum [batch=11 produk=68] sesudah [batch=11 produk=68]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  18	Toko UAS Sebelum	Kopi Caf‚ Spesial	5000	pcs
+
+---- F6 / P6: harga 99999999999999999999 ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=99999999999999999999
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Harga terlalu besar (maksimal 2147483647).
+Jumlah baris DB: sebelum [batch=11 produk=68] sesudah [batch=11 produk=68]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  18	Toko UAS Sebelum	Kopi Caf‚ Spesial	5000	pcs
+
+---- F7 / P7: satuan kosong ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=5000
+  --data-urlencode
+  satuan[]=
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Satuan wajib diisi (contoh: pcs, kg, liter, bungkus).
+Jumlah baris DB: sebelum [batch=11 produk=68] sesudah [batch=11 produk=68]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  18	Toko UAS Sebelum	Kopi Caf‚ Spesial	5000	pcs
+
+---- F8 / P8: data valid (Kopi, 5000, pcs) ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS Sesudah
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=5000
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: hasil.php?id=19
+Label di hasil.php:
+  Jumlah label: 1
+  class="label-nama">Kopi
+  class="label-harga">Rp 5.000
+Jumlah baris DB: sebelum [batch=11 produk=68] sesudah [batch=12 produk=69]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  19	Toko UAS Sesudah	Kopi	5000	pcs
+
+---- F9 / cacat diulang: harga 1e3 ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=1e3
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Harga harus berupa bilangan bulat.
+Jumlah baris DB: sebelum [batch=12 produk=69] sesudah [batch=12 produk=69]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  19	Toko UAS Sesudah	Kopi	5000	pcs
+
+---- F10 / cacat diulang: harga kosong ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Harga harus berupa angka.
+Jumlah baris DB: sebelum [batch=12 produk=69] sesudah [batch=12 produk=69]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  19	Toko UAS Sesudah	Kopi	5000	pcs
+
+---- F11 / batas: harga 2147483647 (valid) ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS Sesudah
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=2147483647
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: hasil.php?id=20
+Label di hasil.php:
+  Jumlah label: 1
+  class="label-nama">Kopi
+  class="label-harga">Rp 2.147.483.647
+Jumlah baris DB: sebelum [batch=12 produk=69] sesudah [batch=13 produk=70]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  20	Toko UAS Sesudah	Kopi	2147483647	pcs
+
+---- F12 / batas: harga 2147483648 (ditolak) ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS
+  --data-urlencode
+  nama_produk[]=Kopi
+  --data-urlencode
+  harga[]=2147483648
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: index.php
+Pesan di index.php:
+  Baris 1: Harga terlalu besar (maksimal 2147483647).
+Jumlah baris DB: sebelum [batch=13 produk=70] sesudah [batch=13 produk=70]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  20	Toko UAS Sesudah	Kopi	2147483647	pcs
+
+(F13: teks beraksen dikirim sebagai UTF-8 percent-encoded 'Kopi Caf%C3%A9 Spesial', sama seperti browser)
+---- F13 / cacat diulang: nama beraksen (Kopi CafÃ© Spesial) ----
+Data POST:
+  --data-urlencode
+  nama_toko=Toko UAS Sesudah
+  --data
+  nama_produk%5B%5D=Kopi+Caf%C3%A9+Spesial
+  --data-urlencode
+  harga[]=5000
+  --data-urlencode
+  satuan[]=pcs
+Status/Location:
+  HTTP/1.1 302 Found
+  Location: hasil.php?id=21
+Label di hasil.php:
+  Jumlah label: 1
+  class="label-nama">Kopi CafÃ© Spesial
+  class="label-harga">Rp 5.000
+Jumlah baris DB: sebelum [batch=13 produk=70] sesudah [batch=14 produk=71]
+Baris produk terakhir di DB (id batch | toko | nama | harga | satuan):
+  id	nama_toko	nama_produk	harga	satuan
+  21	Toko UAS Sesudah	Kopi Caf‚ Spesial	5000	pcs
+

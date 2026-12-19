@@ -1,0 +1,146 @@
+UJI BASIS PATH TESTING - validasiProduk($nama, $harga, $satuan)
+Fungsi di: functions.php (setelah perbaikan cacat) | PHP 8.3.33 | 2026-12-19 09:55:59
+CFG: N1..N17, sisi E = 23, simpul keputusan = 7 (N2, N4, N6, N8, N10, N12, N14), V(G) = 8
+
+A. UJI JALUR INDEPENDEN (V(G) = 8)
+==================================
+[P1] Urutan simpul: N1 -> N2 -> N3 -> N17
+  Masukan    : nama="", harga="5000", satuan="pcs"
+  Diharapkan : "Nama produk wajib diisi."
+  Aktual     : "Nama produk wajib diisi."
+  Cabang     : D1 benar (nama kosong) -> N3
+  Status     : LULUS
+
+[P2] Urutan simpul: N1 -> N2 -> N4 -> N5 -> N17
+  Masukan    : nama="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", harga="5000", satuan="pcs"
+  Diharapkan : "Nama produk maksimal 30 karakter (saat ini 31 karakter)."
+  Aktual     : "Nama produk maksimal 30 karakter (saat ini 31 karakter)."
+  Cabang     : D2 benar (nama > 30 karakter) -> N5
+  Status     : LULUS
+
+[P3] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N7 -> N17
+  Masukan    : nama="Kopi", harga="12abc", satuan="pcs"
+  Diharapkan : "Harga harus berupa angka."
+  Aktual     : "Harga harus berupa angka."
+  Cabang     : D3 benar (harga bukan angka) -> N7
+  Status     : LULUS
+
+[P4] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N8 -> N9 -> N17
+  Masukan    : nama="Kopi", harga="-5000", satuan="pcs"
+  Diharapkan : "Harga tidak boleh negatif."
+  Aktual     : "Harga tidak boleh negatif."
+  Cabang     : D4 benar (harga negatif) -> N9
+  Status     : LULUS
+
+[P5] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N8 -> N10 -> N11 -> N17
+  Masukan    : nama="Kopi", harga="1.5", satuan="pcs"
+  Diharapkan : "Harga harus berupa bilangan bulat."
+  Aktual     : "Harga harus berupa bilangan bulat."
+  Cabang     : D5 benar (harga bukan bilangan bulat) -> N11
+  Status     : LULUS
+
+[P6] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N8 -> N10 -> N12 -> N13 -> N17
+  Masukan    : nama="Kopi", harga="99999999999999999999", satuan="pcs"
+  Diharapkan : "Harga terlalu besar (maksimal 2147483647)."
+  Aktual     : "Harga terlalu besar (maksimal 2147483647)."
+  Cabang     : D6 benar (harga > 2147483647) -> N13
+  Status     : LULUS
+
+[P7] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N8 -> N10 -> N12 -> N14 -> N15 -> N17
+  Masukan    : nama="Kopi", harga="5000", satuan=""
+  Diharapkan : "Satuan wajib diisi (contoh: pcs, kg, liter, bungkus)."
+  Aktual     : "Satuan wajib diisi (contoh: pcs, kg, liter, bungkus)."
+  Cabang     : D7 benar (satuan kosong) -> N15
+  Status     : LULUS
+
+[P8] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N8 -> N10 -> N12 -> N14 -> N16 -> N17
+  Masukan    : nama="Kopi", harga="5000", satuan="pcs"
+  Diharapkan : ""
+  Aktual     : ""
+  Cabang     : semua keputusan salah -> N16 (data valid)
+  Status     : LULUS
+
+Ringkasan A. UJI JALUR INDEPENDEN (V(G) = 8): 8 kasus, 8 LULUS, 0 GAGAL
+
+B. UJI ULANG KASUS CACAT DAN BATAS (langkah 7)
+==============================================
+[C1] Urutan simpul: cabang D1 (nama kosong)
+  Masukan    : nama="   ", harga="5000", satuan="pcs"
+  Diharapkan : "Nama produk wajib diisi."
+  Aktual     : "Nama produk wajib diisi."
+  Cabang     : D1 benar (nama kosong) -> N3
+  Status     : LULUS
+
+[C2] Urutan simpul: cabang D3 (harga bukan angka)
+  Masukan    : nama="Kopi", harga="12abc", satuan="pcs"
+  Diharapkan : "Harga harus berupa angka."
+  Aktual     : "Harga harus berupa angka."
+  Cabang     : D3 benar (harga bukan angka) -> N7
+  Status     : LULUS
+
+[C3] Urutan simpul: cabang D5 (harga bukan bilangan bulat)
+  Masukan    : nama="Kopi", harga="1.5", satuan="pcs"
+  Diharapkan : "Harga harus berupa bilangan bulat."
+  Aktual     : "Harga harus berupa bilangan bulat."
+  Cabang     : D5 benar (harga bukan bilangan bulat) -> N11
+  Status     : LULUS
+
+[C4] Urutan simpul: cabang D5 (harga bukan bilangan bulat)
+  Masukan    : nama="Kopi", harga="1e3", satuan="pcs"
+  Diharapkan : "Harga harus berupa bilangan bulat."
+  Aktual     : "Harga harus berupa bilangan bulat."
+  Cabang     : D5 benar (harga bukan bilangan bulat) -> N11
+  Status     : LULUS
+
+[C5] Urutan simpul: cabang D6 (harga melebihi batas kolom INT)
+  Masukan    : nama="Kopi", harga="99999999999999999999", satuan="pcs"
+  Diharapkan : "Harga terlalu besar (maksimal 2147483647)."
+  Aktual     : "Harga terlalu besar (maksimal 2147483647)."
+  Cabang     : D6 benar (harga > 2147483647) -> N13
+  Status     : LULUS
+
+[C5a] Urutan simpul: batas tepat D6 (harga = 2147483647, valid)
+  Masukan    : nama="Kopi", harga="2147483647", satuan="pcs"
+  Diharapkan : ""
+  Aktual     : ""
+  Cabang     : semua keputusan salah -> N16 (data valid)
+  Status     : LULUS
+
+[C5b] Urutan simpul: cabang D6 (harga = 2147483648)
+  Masukan    : nama="Kopi", harga="2147483648", satuan="pcs"
+  Diharapkan : "Harga terlalu besar (maksimal 2147483647)."
+  Aktual     : "Harga terlalu besar (maksimal 2147483647)."
+  Cabang     : D6 benar (harga > 2147483647) -> N13
+  Status     : LULUS
+
+[C6] Urutan simpul: cabang D3 (harga kosong)
+  Masukan    : nama="Kopi", harga="", satuan="pcs"
+  Diharapkan : "Harga harus berupa angka."
+  Aktual     : "Harga harus berupa angka."
+  Cabang     : D3 benar (harga bukan angka) -> N7
+  Status     : LULUS
+
+[C7] Urutan simpul: data valid (nama beraksen)
+  Masukan    : nama="Kopi Café Spesial", harga="5000", satuan="pcs"
+  Diharapkan : ""
+  Aktual     : ""
+  Cabang     : semua keputusan salah -> N16 (data valid)
+  Status     : LULUS
+
+[C7a] Urutan simpul: data valid (nama 30 huruf beraksen)
+  Masukan    : nama="éééééééééééééééééééééééééééééé", harga="5000", satuan="pcs"
+  Diharapkan : ""
+  Aktual     : ""
+  Cabang     : semua keputusan salah -> N16 (data valid)
+  Status     : LULUS
+
+[C7b] Urutan simpul: cabang D2 (nama 31 huruf beraksen)
+  Masukan    : nama="ééééééééééééééééééééééééééééééé", harga="5000", satuan="pcs"
+  Diharapkan : "Nama produk maksimal 30 karakter (saat ini 31 karakter)."
+  Aktual     : "Nama produk maksimal 30 karakter (saat ini 31 karakter)."
+  Cabang     : D2 benar (nama > 30 karakter) -> N5
+  Status     : LULUS
+
+Ringkasan B. UJI ULANG KASUS CACAT DAN BATAS (langkah 7): 11 kasus, 11 LULUS, 0 GAGAL
+
+TOTAL: semua kasus LULUS

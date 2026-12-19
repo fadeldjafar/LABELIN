@@ -75,9 +75,14 @@ labelin/
   proses.php             validasi, simpan data, redirect ke hasil
   hasil.php              pratinjau label + pilihan kolom + tombol cetak
   riwayat.php            tabel semua label yang pernah dibuat (fitur 2)
-  config.php             koneksi PDO + konstanta aturan batas
+  config.php             pengaturan database (baca config.local.php bila ada) + konstanta aturan batas
+  config.local.php       (opsional, tidak ikut GitHub) kredensial hosting
   functions.php          fungsi validasiProduk() dan formatRupiah()
-  database.sql           database, tabel, dan data contoh
+  database.sql           database, tabel, dan data contoh (untuk lokal/Laragon)
+  database-hosting.sql   tabel dan data contoh saja (untuk phpMyAdmin InfinityFree)
+  uji/uji_validasi.php   uji Basis Path Testing untuk validasiProduk()
+  bukti/                 log hasil uji white-box (sebelum dan sesudah perbaikan)
+  data-laporan-uas.md    laporan White-Box Testing (CFG, V(G), jalur, cacat)
   assets/css/style.css   tampilan + aturan cetak
   assets/js/app.js       tambah/hapus baris, isi data contoh, pilih kolom
   screenshots/           bukti tampilan dan log pengujian
@@ -109,7 +114,8 @@ Hal-hal yang sengaja dibuat begitu supaya pengujian batas akurat:
 
 Dua keputusan kecil saat pengerjaan:
 
-- Harga disimpan sebagai bilangan bulat rupiah (tanpa desimal), sesuai tipe `INT` di database.
+- Harga wajib bilangan bulat rupiah (tanpa desimal atau notasi ilmiah), sesuai tipe `INT` di database.
+  Nilai yang diterima: `0` sampai `2147483647` (batas kolom `INT`).
 - Baris yang ketiga kolomnya kosong diabaikan, karena biasanya hanya sisa baris tambahan.
 
 ## Alat bantu pengujian: Isi Data Contoh
@@ -137,18 +143,38 @@ Kalau diisi angka kurang dari 1, dipakai 1.
    - host `localhost`, port `3306`, database `labelin`, user `root`, password kosong.
 5. Buka `http://localhost/labelin` (atau `http://LABELIN.test` mengikuti pengaturan Laragon).
 
-### Pindah ke hosting (InfinityFree, untuk UAS)
+## Deploy ke InfinityFree
 
-Cukup ubah bagian atas `config.php`:
+Langkah singkat agar aplikasi bisa dibuka di InfinityFree:
 
-```php
-define('DB_HOST', 'sqlXXX.infinityfree.com');
-define('DB_NAME', 'if0_xxxxxxxx_labelin');
-define('DB_USER', 'if0_xxxxxxxx');
-define('DB_PASS', 'password-dari-panel');
-```
+1. Buat hosting dan database MySQL di panel InfinityFree. Catat host (misalnya
+   `sqlXXX.infinityfree.com`), nama database (misalnya `if0_xxxxxxxx_labelin`),
+   user, dan password dari panel.
+2. Unggah semua file proyek ke folder `htdocs` lewat File Manager atau FTP.
+   Jangan unggah folder `.git`, `screenshots`, atau `bukti` bila tidak perlu.
+3. Buka **phpMyAdmin** dari panel InfinityFree, pilih database yang tadi dibuat,
+   lalu import `database-hosting.sql`. File ini tidak berisi `CREATE DATABASE` dan
+   `USE`, karena database di InfinityFree dibuat lewat panel dengan nama bawaan.
+4. Buat file `config.local.php` di folder yang sama dengan `config.php` (lewat
+   File Manager). Isinya:
 
-Lalu import `database.sql` lewat phpMyAdmin hosting. Tidak ada file lain yang perlu diubah.
+   ```php
+   <?php
+   define('DB_HOST', 'sqlXXX.infinityfree.com');
+   define('DB_PORT', '3306');
+   define('DB_NAME', 'if0_xxxxxxxx_labelin');
+   define('DB_USER', 'if0_xxxxxxxx');
+   define('DB_PASS', 'password-dari-panel');
+   ```
+
+   `config.php` otomatis memakai isi `config.local.php` bila file itu ada.
+   `config.local.php` sudah tercantum di `.gitignore`, jadi password hosting tidak
+   ikut terunggah ke GitHub. Jangan pernah menaruh password hosting di `config.php`
+   yang di-commit.
+5. Buka alamat situs InfinityFree, lalu coba buat label dan buka halaman riwayat.
+
+Kode memakai PHP 7.4 atau lebih baru (tanpa sintaks khusus PHP 8). Ekstensi yang
+perlu aktif: `pdo_mysql` dan `mbstring` (bawaan InfinityFree).
 
 ## Cara mencoba fitur tanpa login
 
@@ -227,6 +253,46 @@ Bukti UTS:
 Tambahkan juga tangkapan layar isi tabel `batch_label` dan `produk_label` di HeidiSQL
 sebagai bukti data tersimpan di MySQL (misalnya `screenshots/10-database.png`).
 
+## Pengujian White-Box (UAS)
+
+Fungsi yang diuji: `validasiProduk($nama, $harga, $satuan)` di `functions.php`.
+Pengujian memakai Basis Path Testing (Control Flow Graph, kompleksitas siklomatik,
+dan jalur independen). Laporan lengkap ada di `data-laporan-uas.md`.
+
+Cara menjalankan uji jalur dari folder proyek:
+
+```bash
+php uji/uji_validasi.php
+```
+
+Skrip ini tidak membutuhkan database atau browser. Skrip memanggil `validasiProduk()`
+untuk setiap jalur, lalu mencetak ID jalur, urutan simpul, masukan, hasil yang
+diharapkan, hasil aktual, cabang yang dilewati (dilihat dari pesan error yang unik
+tiap cabang), dan status `LULUS` atau `GAGAL`. Skrip keluar dengan kode 0 bila semua
+kasus lulus.
+
+Bukti uji yang tersimpan:
+
+- `bukti/log-uas-sebelum.txt`: hasil `php uji/uji_validasi.php` sebelum perbaikan
+  (6 jalur independen, V(G) = 6; 3 kasus cacat GAGAL).
+- `bukti/log-uas-sesudah.txt`: hasil setelah perbaikan (8 jalur independen, V(G) = 8;
+  semua kasus LULUS).
+- `bukti/log-uas-form-sebelum.txt` dan `bukti/log-uas-form-sesudah.txt`: uji lewat
+  formulir sungguhan (POST ke `proses.php`, redirect, pesan error, isi database).
+
+Cacat yang ditemukan dan diperbaiki di `functions.php`:
+
+1. Harga desimal (`1.5`) dan notasi ilmiah (`1e3`) diterima, lalu dipotong oleh
+   `(int)` saat disimpan (`1.5` menjadi Rp 1). Perbaikannya: harga wajib hanya angka
+   0-9, dengan pesan `Harga harus berupa bilangan bulat.`
+2. Harga sangat besar (`99999999999999999999`) lolos validasi lalu gagal disimpan
+   dengan pesan error SQL. Perbaikannya: harga di atas batas kolom `INT` ditolak
+   dengan pesan `Harga terlalu besar (maksimal 2147483647).`
+
+Perbaikan ini tidak menambah fitur baru. Harga `12abc`, `-5000`, harga kosong, nama
+kosong, nama lebih dari 30 karakter, satuan kosong, dan nama beraksen tetap berjalan
+seperti sebelumnya.
+
 ## Status pengujian
 
 Sudah diuji dan berhasil:
@@ -245,9 +311,17 @@ Sudah diuji dan berhasil:
   Lihat dan Cetak yang membuka `hasil.php?id=...` dengan jumlah label sama.
 - Fitur 3: pilihan 2, 3, 4 kolom mengubah grid di layar dan di media cetak;
   tombol dan petunjuk tidak ikut tercetak; `page-break-inside: avoid` aktif.
+- White-box (UAS): sebelum perbaikan, 6 jalur independen lulus; 3 kasus cacat gagal
+  (`1.5`, `1e3`, harga sangat besar). Setelah perbaikan, 8 jalur independen lulus
+  dan semua kasus cacat/batas lulus (lihat `bukti/log-uas-*.txt`).
+- Formulir sungguhan (POST `proses.php`) diuji untuk semua jalur dan kasus cacat;
+  data tidak valid tidak menambah baris di database.
+- `config.php` membaca `config.local.php` bila ada (diuji lokal dengan file sementara).
 
 Belum diuji: pencetakan ke printer sungguhan, dialog cetak browser secara visual,
-dan tampilan di HP fisik.
+tampilan di HP fisik, aplikasi yang berjalan langsung di hosting InfinityFree,
+dan eksekusi di PHP 7.4 asli (yang tersedia hanya PHP 8.3; sintaks sudah diperiksa
+agar kompatibel dengan PHP 7.4).
 
 ## Menyimpan perubahan ke GitHub
 
@@ -257,7 +331,7 @@ Jalankan dari folder proyek:
 ```bash
 git status                    # lihat file yang berubah
 git add .                     # masukkan semua perubahan ke antrean commit
-git commit -m "UTS: tambah fitur riwayat label, pilih jumlah kolom cetak, dan bukti uji batas"
+git commit -m "UAS: white-box testing validasiProduk, perbaikan cacat harga, dan persiapan deploy InfinityFree"
 git push origin main          # unggah ke repo yang sama
 ```
 
@@ -269,7 +343,8 @@ Kalau branch lokal kamu bukan `main`, ganti `main` dengan nama branch yang dipak
 Proyek ini dibuat dan dilanjutkan dengan bantuan AI (Freebuff).
 
 - Sesi awal: `chat-freebuff.md`
-- Sesi UTS: `chat-freebuff-uts.md` (salin percakapan sesi ini ke file tersebut)
+- Sesi UTS: `chat-freebuff-uts.md`
+- Sesi UAS: `chat-freebuff-uas.md` (salin percakapan sesi ini ke file tersebut)
 
 Sebelum diunggah, ganti kata sandi, token, atau data rahasia apa pun di salinan chat
 dengan `[disembunyikan]`.

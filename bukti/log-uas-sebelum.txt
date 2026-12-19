@@ -1,0 +1,104 @@
+UJI BASIS PATH TESTING - validasiProduk($nama, $harga, $satuan)
+Fungsi di: functions.php | PHP 8.3.33 | 2026-12-19 09:49:36
+CFG: N1..N13, sisi E = 17, simpul keputusan = 5 (N2, N4, N6, N8, N10), V(G) = 6
+
+A. UJI JALUR INDEPENDEN (V(G) = 6)
+==================================
+[P1] Urutan simpul: N1 -> N2 -> N3 -> N13
+  Masukan    : nama="", harga="5000", satuan="pcs"
+  Diharapkan : "Nama produk wajib diisi."
+  Aktual     : "Nama produk wajib diisi."
+  Cabang     : D1 benar (nama kosong) -> N3
+  Status     : LULUS
+
+[P2] Urutan simpul: N1 -> N2 -> N4 -> N5 -> N13
+  Masukan    : nama="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", harga="5000", satuan="pcs"
+  Diharapkan : "Nama produk maksimal 30 karakter (saat ini 31 karakter)."
+  Aktual     : "Nama produk maksimal 30 karakter (saat ini 31 karakter)."
+  Cabang     : D2 benar (nama > 30 karakter) -> N5
+  Status     : LULUS
+
+[P3] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N7 -> N13
+  Masukan    : nama="Kopi", harga="12abc", satuan="pcs"
+  Diharapkan : "Harga harus berupa angka."
+  Aktual     : "Harga harus berupa angka."
+  Cabang     : D3 benar (harga bukan angka) -> N7
+  Status     : LULUS
+
+[P4] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N8 -> N9 -> N13
+  Masukan    : nama="Kopi", harga="-5000", satuan="pcs"
+  Diharapkan : "Harga tidak boleh negatif."
+  Aktual     : "Harga tidak boleh negatif."
+  Cabang     : D4 benar (harga negatif) -> N9
+  Status     : LULUS
+
+[P5] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N8 -> N10 -> N11 -> N13
+  Masukan    : nama="Kopi", harga="5000", satuan=""
+  Diharapkan : "Satuan wajib diisi (contoh: pcs, kg, liter, bungkus)."
+  Aktual     : "Satuan wajib diisi (contoh: pcs, kg, liter, bungkus)."
+  Cabang     : D5 benar (satuan kosong) -> N11
+  Status     : LULUS
+
+[P6] Urutan simpul: N1 -> N2 -> N4 -> N6 -> N8 -> N10 -> N12 -> N13
+  Masukan    : nama="Kopi", harga="5000", satuan="pcs"
+  Diharapkan : ""
+  Aktual     : ""
+  Cabang     : semua keputusan salah -> N12 (data valid)
+  Status     : LULUS
+
+Ringkasan A. UJI JALUR INDEPENDEN (V(G) = 6): 6 kasus, 6 LULUS, 0 GAGAL
+
+B. UJI TAMBAHAN PENCARIAN CACAT (langkah 7)
+===========================================
+[C1] Urutan simpul: D1 (nama kosong)
+  Masukan    : nama="   ", harga="5000", satuan="pcs"
+  Diharapkan : "Nama produk wajib diisi."
+  Aktual     : "Nama produk wajib diisi."
+  Cabang     : D1 benar (nama kosong) -> N3
+  Status     : LULUS
+
+[C2] Urutan simpul: D3 (harga bukan angka)
+  Masukan    : nama="Kopi", harga="12abc", satuan="pcs"
+  Diharapkan : "Harga harus berupa angka."
+  Aktual     : "Harga harus berupa angka."
+  Cabang     : D3 benar (harga bukan angka) -> N7
+  Status     : LULUS
+
+[C3] Urutan simpul: D5 baru (harga bukan bilangan bulat)
+  Masukan    : nama="Kopi", harga="1.5", satuan="pcs"
+  Diharapkan : "Harga harus berupa bilangan bulat."
+  Aktual     : ""
+  Cabang     : semua keputusan salah -> N12 (data valid)
+  Status     : GAGAL
+
+[C4] Urutan simpul: D5 baru (harga bukan bilangan bulat)
+  Masukan    : nama="Kopi", harga="1e3", satuan="pcs"
+  Diharapkan : "Harga harus berupa bilangan bulat."
+  Aktual     : ""
+  Cabang     : semua keputusan salah -> N12 (data valid)
+  Status     : GAGAL
+
+[C5] Urutan simpul: D6 baru (harga melebihi batas kolom INT)
+  Masukan    : nama="Kopi", harga="99999999999999999999", satuan="pcs"
+  Diharapkan : "Harga terlalu besar (maksimal 2147483647)."
+  Aktual     : ""
+  Cabang     : semua keputusan salah -> N12 (data valid)
+  Status     : GAGAL
+
+[C6] Urutan simpul: D3 (harga kosong)
+  Masukan    : nama="Kopi", harga="", satuan="pcs"
+  Diharapkan : "Harga harus berupa angka."
+  Aktual     : "Harga harus berupa angka."
+  Cabang     : D3 benar (harga bukan angka) -> N7
+  Status     : LULUS
+
+[C7] Urutan simpul: D1-D5 (nama beraksen, valid)
+  Masukan    : nama="Kopi Café Spesial", harga="5000", satuan="pcs"
+  Diharapkan : ""
+  Aktual     : ""
+  Cabang     : semua keputusan salah -> N12 (data valid)
+  Status     : LULUS
+
+Ringkasan B. UJI TAMBAHAN PENCARIAN CACAT (langkah 7): 7 kasus, 4 LULUS, 3 GAGAL
+
+TOTAL: 3 kasus GAGAL

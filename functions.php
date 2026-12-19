@@ -27,8 +27,14 @@ function validasiProduk($nama, $harga, $satuan)
     } else if ((float) $harga < 0) {
         // (4) harga negatif
         return 'Harga tidak boleh negatif.';
+    } else if (!preg_match('/^[0-9]+$/', $harga)) {
+        // (5) harga bukan bilangan bulat (contoh: 1.5, 1e3, +5000, -0)
+        return 'Harga harus berupa bilangan bulat.';
+    } else if ((float) $harga > 2147483647) {
+        // (6) harga melebihi batas kolom INT (2147483647) di database
+        return 'Harga terlalu besar (maksimal 2147483647).';
     } else if ($satuan === '') {
-        // (5) satuan kosong
+        // (7) satuan kosong
         return 'Satuan wajib diisi (contoh: pcs, kg, liter, bungkus).';
     }
 
